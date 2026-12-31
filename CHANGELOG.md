@@ -3,6 +3,7 @@
 ## v0.11.0
 
   * Dropped support for Elixir versions older than 1.14.
+  * Fixed sending metrics on Erlang/OTP 26 and newer.
 
 ## v0.10.0
 
