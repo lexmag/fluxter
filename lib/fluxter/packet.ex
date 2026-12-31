@@ -16,7 +16,15 @@ defmodule Fluxter.Packet do
         []
       end
 
-    @addr_family ++
+    reference_part =
+      if otp_release() >= 26 do
+        [0, 0]
+      else
+        []
+      end
+
+    reference_part ++
+      @addr_family ++
       [
         band(bsr(port, 8), 0xFF),
         band(port, 0xFF),
@@ -25,6 +33,12 @@ defmodule Fluxter.Packet do
         band(n3, 0xFF),
         band(n4, 0xFF)
       ] ++ anc_data_part
+  end
+
+  defp otp_release() do
+    :otp_release
+    |> :erlang.system_info()
+    |> List.to_integer()
   end
 
   def build(header, name, tags, fields) do

@@ -122,6 +122,22 @@ defmodule FluxterTest do
     refute_receive _any
   end
 
+  test "write/2,3 survives a datagram that cannot be sent" do
+    prefix = "#{TestFluxter}-"
+
+    for name <- Process.registered(),
+        String.starts_with?(Atom.to_string(name), prefix) do
+      Process.monitor(name)
+    end
+
+    TestFluxter.write("foo", String.duplicate("a", 70_000))
+    refute_receive {:DOWN, _, _, _, _}, 200
+    refute_receive {:echo, _any}
+
+    TestFluxter.write("foo", bar: 1)
+    assert_receive {:echo, "foo bar=1i"}
+  end
+
   test "measure/2,3,4 with functions" do
     result = TestFluxter.measure("foo", fn -> sleep_and_return("OK") end)
 
